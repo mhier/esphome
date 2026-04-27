@@ -32,14 +32,15 @@ bool PN532I2C::read_data(std::vector<uint8_t> &data, uint8_t len) {
   }
 
   data.resize(len + 1);
-  this->read_bytes_raw(data.data(), len + 1);
-  return true;
+  return this->read_bytes_raw(data.data(), len + 1);
 }
 
 bool PN532I2C::read_response(uint8_t command, std::vector<uint8_t> &data) {
   ESP_LOGV(TAG, "Reading response");
   uint8_t len = this->read_response_length_();
-  if (len == 0) {
+  if (len == 0 || len > 255 - 6 - 2 - 1) {
+    // read_data below is reading  6+len+2 + 1 bytes (+1 added internally by read_data),
+    // we must prevent buffer overflow by checking len here
     return false;
   }
 

@@ -139,7 +139,7 @@ void PN532::loop() {
 
   this->requested_read_ = false;
 
-  if (!success) {
+  if (!success || read.size() < 6) {
     // Something failed
     if (!this->current_uid_.empty()) {
       auto tag = make_unique<nfc::NfcTag>(this->current_uid_);
